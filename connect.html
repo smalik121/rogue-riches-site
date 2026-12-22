@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect TikTok | Rogue Riches</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;background:#0d1b2a;color:#e8e8e8;line-height:1.6}h1{color:#f2c14e}a{color:#f2c14e}img{width:120px;border-radius:50%}input{width:100%;padding:10px;font-size:16px;border-radius:6px;border:1px solid #888}button{margin-top:12px;padding:12px 22px;font-size:17px;border:0;border-radius:8px;background:#fe2c55;color:#fff;cursor:pointer}code{display:block;word-break:break-all;background:#1b2b3d;padding:12px;border-radius:6px;font-size:15px}.muted{color:#9aa}</style></head><body>
+<img src="logo.png" alt="Rogue Riches logo"><h1>Rogue Riches Poster</h1>
+<div id="start">
+<p>Connect the Rogue Riches TikTok account so approved videos can be sent to its TikTok inbox as drafts. You then review and post each one in the TikTok app.</p>
+<p>Permissions asked for: <b>user.info.basic</b> (to show which account is connected) and <b>video.upload</b> (to send drafts to the inbox).</p>
+<label>App client key<br><input id="key" placeholder="Client key from TikTok for Developers"></label>
+<button id="go">Connect TikTok</button>
+</div>
+<div id="done" hidden>
+<h2>✅ TikTok connected</h2>
+<p>TikTok returned this one-time code. Pass it to the Rogue Riches Poster to finish the connection:</p>
+<code id="code"></code><button id="copy">Copy code</button>
+<p class="muted">The code works once and only for a few minutes.</p>
+</div>
+<div id="err" hidden><h2>Connection not completed</h2><p id="errmsg"></p><p><a href="connect.html">Try again</a></p></div>
+<p class="muted"><a href="index.html">Home</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<script>
+const REDIRECT = location.origin + location.pathname;
+const q = new URLSearchParams(location.search);
+const keyBox = document.getElementById('key');
+keyBox.value = q.get('key') || localStorage.getItem('tt_key') || '';
+document.getElementById('go').onclick = () => {
+  const key = keyBox.value.trim(); if (!key) { keyBox.focus(); return; }
+  localStorage.setItem('tt_key', key);
+  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  sessionStorage.setItem('tt_state', state);
+  location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
+    client_key: key, response_type: 'code', scope: 'user.info.basic,video.upload',
+    redirect_uri: REDIRECT, state });
+};
+if (q.get('code')) {
+  document.getElementById('start').hidden = true;
+  if (q.get('state') !== sessionStorage.getItem('tt_state')) {
+    document.getElementById('err').hidden = false;
+    document.getElementById('errmsg').textContent = 'The security check did not match. Please start again.';
+  } else {
+    document.getElementById('done').hidden = false;
+    document.getElementById('code').textContent = q.get('code');
+    document.getElementById('copy').onclick = () => navigator.clipboard.writeText(q.get('code'));
+  }
+} else if (q.get('error')) {
+  document.getElementById('start').hidden = true;
+  document.getElementById('err').hidden = false;
+  document.getElementById('errmsg').textContent = (q.get('error_description') || q.get('error'));
+}
+</script></body></html>
